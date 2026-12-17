@@ -1,40 +1,44 @@
-"""Grandma's Funniest One-Liner - make.fun entry.
+"""A text from grandma: caps lock on, secret already out.
 
-Variants considered (lessons check: 3 candidates, exact
-number/time evidence, ending on action or dialogue, title
-carries the hook):
-1. soup defrost Sunday
-2. caps-lock secret already told (picked: grandma voice + irreversible tell)
-3. eat more, love grandma
-
-Gate: 1 to 120 characters in /output/entry.txt.
+Drafts considered: defrosting soup on Sunday (sweet, weak),
+eat more love grandma (the whole field sends that), and a
+caps-lock warning about a secret the church group already
+heard. Irreversible beats cute. Gate: 120 characters.
 """
 
 import os
 
-# Revised after first draft (lessons check): exact
-# number/time evidence kept, ending lands on action.
-ENTRY = 'DEAR, YOUR COUSIN IS PREGNANT. DO NOT TELL HER MOTHER. I TOLD THE CHURCH GROUP BY ACCIDENT.'
+# She is not whispering. She never learned how.
+GRANDMAS_TEXT = (
+    "DEAR, YOUR COUSIN IS PREGNANT. DO NOT TELL HER MOTHER. "
+    "I TOLD THE CHURCH GROUP BY ACCIDENT."
+)
 
 
-def validate(text):
-    assert 1 <= len(text) <= 120, len(text)
-    assert text.strip() == text
+def fits_her_phone(text):
+    if len(text) > 120:
+        raise SystemExit(f"too long for grandma: {len(text)}")
+    if text != text.upper():
+        raise SystemExit("the caps lock fell off")
+    return text
 
 
-def main():
-    validate(ENTRY)
+def press_send(text):
+    folder = "/output"
     try:
-        os.makedirs("/output", exist_ok=True)
-        out_path = "/output/entry.txt"
+        os.makedirs(folder, exist_ok=True)
     except OSError:
-        os.makedirs("./output", exist_ok=True)
-        out_path = "./output/entry.txt"
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(ENTRY)
-    print(f"({len(ENTRY)} chars, written to {out_path})")
+        folder = "./output"
+        os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "entry.txt")
+    with open(path, "w", encoding="utf-8") as out:
+        out.write(text)
+    return path
 
 
 if __name__ == "__main__":
-    main()
+    message = fits_her_phone(GRANDMAS_TEXT)
+    print(message)
+    # Revised: report the spare room under her 120 cap.
+    print("written:", press_send(message), len(message),
+          "chars,", 120 - len(message), "to spare")
